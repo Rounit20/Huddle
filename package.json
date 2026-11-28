@@ -1,0 +1,56 @@
+{
+  "name": "findyourhackathonmates",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node ./server.mjs",
+    "build": "next build",
+    "start": "node ./server.mjs",
+    "seed": "node ./seed.js",
+    "lint": "next lint"
+  },
+  "engines": {
+    "node": "v22.13.0"
+  },
+  "dependencies": {
+    "@fortawesome/fontawesome-svg-core": "^6.7.1",
+    "@fortawesome/free-brands-svg-icons": "^6.7.1",
+    "@fortawesome/free-regular-svg-icons": "^6.7.1",
+    "@fortawesome/free-solid-svg-icons": "^6.7.1",
+    "@fortawesome/react-fontawesome": "^0.2.2",
+    "@google/generative-ai": "^0.21.0",
+    "@greatsumini/react-facebook-login": "^3.4.0",
+    "@nextui-org/avatar": "^2.2.4",
+    "@nextui-org/react": "^2.6.8",
+    "@react-oauth/google": "^0.12.1",
+    "axios": "^1.15.2",
+    "bcryptjs": "^2.4.3",
+    "chart.js": "^4.5.1",
+    "cloudinary": "^2.7.0",
+    "convex": "^1.24.1",
+    "framer-motion": "^12.38.0",
+    "js-cookie": "^3.0.5",
+    "jsonwebtoken": "^9.0.2",
+    "jwt-decode": "^4.0.0",
+    "mongoose": "^8.22.1",
+    "next": "^16.2.6",
+    "next-auth": "^4.24.13",
+    "nodemailer": "^8.0.5",
+    "qrcode": "^1.5.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-toastify": "^10.0.6",
+    "recharts": "^3.8.0",
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1",
+    "zod": "^3.24.4"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "eslint": "^9",
+    "eslint-config-next": "15.1.0",
+    "postcss": "^8",
+    "tailwindcss": "^3.4.1"
+  }
+}

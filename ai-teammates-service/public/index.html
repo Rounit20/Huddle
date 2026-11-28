@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Teammates Concierge | Hackathon Team Builder</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <!-- Top Navigation Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand-group">
+        <div class="brand-logo">
+          <i data-lucide="sparkles"></i>
+        </div>
+        <div>
+          <h1 class="brand-title">Find Mates <span class="badge-ai">AI Concierge</span></h1>
+          <p class="brand-subtitle">Autonomous Team Architect & Skill-Match Concierge</p>
+        </div>
+      </div>
+      <div class="header-stats">
+        <div class="stat-pill"><span class="status-dot green"></span> AI Service: Active</div>
+        <div class="stat-pill"><span class="status-dot blue"></span> Port: 5000</div>
+        <div class="stat-pill server1-pill"><span class="status-dot green" id="server1-dot"></span> Server 1: Connected</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- Intro Banner -->
+    <section class="hero-card">
+      <div class="hero-content">
+        <h2>Build Your Hackathon Dream Team in Seconds</h2>
+        <p>Define your project vision, preferred tech stack, and timeline. Our Agentic AI breaks down the architecture, provisions a public QR invite link, sources candidate matches, and generates personalized outreach drafts with human-in-the-loop approval.</p>
+      </div>
+      <div class="hero-tags">
+        <span><i data-lucide="cpu"></i> Agentic Decomposition</span>
+        <span><i data-lucide="qr-code"></i> Public QR Link</span>
+        <span><i data-lucide="users"></i> Skill-Based Match</span>
+        <span><i data-lucide="mail-check"></i> Trust & Control Drafts</span>
+      </div>
+    </section>
+
+    <!-- Step 1: Project Input Form -->
+    <section class="section-card" id="setup-section">
+      <div class="card-header">
+        <div class="step-badge">1</div>
+        <div>
+          <h3>Project & Requirements Setup</h3>
+          <p class="section-desc">Provide your project concept and stack requirements to initiate the team architect.</p>
+        </div>
+      </div>
+
+      <form id="project-form" class="form-grid">
+        <!-- Project Description -->
+        <div class="form-group full-width">
+          <label for="description">
+            <span>Project Description & Vision</span>
+            <span class="required">*</span>
+          </label>
+          <textarea id="description" rows="3" placeholder="e.g. Build an AI-powered hybrid medicine companion app for elderly patients with voice reminders, adherence tracking, caregiver locks, and offline cache." required>Build a hybrid mobile app for finding hackathon teammates with biometric login, real-time feed, and an Agentic AI concierge that suggests role split and personalized invitations.</textarea>
+        </div>
+
+        <!-- Preferred Tech Stack -->
+        <div class="form-group">
+          <label for="techStack">
+            <span>Preferred Tech Stack</span>
+            <span class="required">*</span>
+          </label>
+          <input type="text" id="techStack" placeholder="e.g. React Native, Node.js, Express, MongoDB, Gemini API" value="React Native, Node.js, Express, MongoDB, Gemini API" required>
+          <span class="input-hint">Specify frameworks, databases, and AI tooling.</span>
+        </div>
+
+        <!-- Number of Members -->
+        <div class="form-group">
+          <label for="membersNeeded">
+            <span>Members Needed</span>
+            <span class="required">*</span>
+          </label>
+          <div class="select-wrapper">
+            <select id="membersNeeded" required>
+              <option value="2">2 Members (Lead + 1 Partner)</option>
+              <option value="3" selected>3 Members (Lead + 2 Specialists)</option>
+              <option value="4">4 Members (Full Squad)</option>
+              <option value="5">5 Members (Extended Team)</option>
+            </select>
+          </div>
+          <span class="input-hint">Used by AI to balance architectural responsibilities.</span>
+        </div>
+
+        <!-- Timeline -->
+        <div class="form-group">
+          <label for="timeline">
+            <span>Project Timeline</span>
+            <span class="required">*</span>
+          </label>
+          <input type="text" id="timeline" placeholder="e.g. 24 Hours Hackathon" value="24 Hours Hackathon" required>
+          <span class="input-hint">Duration the project and team recruitment will be relevant.</span>
+        </div>
+
+        <!-- Team & Leader Name -->
+        <div class="form-group">
+          <label for="teamName">
+            <span>Team / Project Name</span>
+          </label>
+          <input type="text" id="teamName" placeholder="e.g. Squad Delta" value="Team Nexus AI">
+        </div>
+
+        <div class="form-actions full-width">
+          <button type="submit" id="btn-submit" class="btn-primary">
+            <i data-lucide="zap"></i>
+            <span>Architect Project & Source Candidates</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Loading State -->
+      <div id="ai-loading" class="ai-loading hidden">
+        <div class="loading-spinner"></div>
+        <div class="loading-status">
+          <h4 id="loading-stage-title">Calling Agentic AI Architect...</h4>
+          <p id="loading-stage-desc">Synthesizing tech stack and creating architectural tracks.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Output Section: Team QR + Architecture + Candidate Board -->
+    <div id="results-container" class="hidden">
+      
+      <!-- Step 2: Team Identity & Public QR Code -->
+      <section class="section-card team-qr-section">
+        <div class="card-header">
+          <div class="step-badge">2</div>
+          <div>
+            <h3>Team Identity & Public Join QR</h3>
+            <p class="section-desc">Share this public QR code or join link so interested candidates can scan and request to join directly if emails aren't answered.</p>
+          </div>
+        </div>
+
+        <div class="qr-grid">
+          <div class="qr-visual-box">
+            <img id="team-qr-img" src="" alt="Team Public QR Code" class="qr-image">
+            <div class="qr-badge"><i data-lucide="scan"></i> Scan with mobile camera</div>
+          </div>
+          
+          <div class="qr-details-box">
+            <div class="detail-row">
+              <span class="detail-label">Team ID:</span>
+              <span id="display-team-id" class="detail-value font-mono">team_12345</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Team Name:</span>
+              <span id="display-team-name" class="detail-value">Team Nexus AI</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Timeline:</span>
+              <span id="display-team-timeline" class="detail-value">24 Hours Hackathon</span>
+            </div>
+            <div class="detail-row link-row">
+              <span class="detail-label">Public Join Link:</span>
+              <div class="link-input-group">
+                <input type="text" id="display-join-link" readonly value="">
+                <button type="button" id="btn-copy-link" class="btn-secondary" title="Copy to clipboard">
+                  <i data-lucide="copy"></i> Copy
+                </button>
+              </div>
+            </div>
+            <div class="qr-notice">
+              <i data-lucide="shield-check"></i>
+              <span>Requests made via this public QR route directly to the team leader for one-click approval.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 3: AI Architecture Breakdown -->
+      <section class="section-card">
+        <div class="card-header">
+          <div class="step-badge">3</div>
+          <div>
+            <h3>AI Architecture & Role Decomposition</h3>
+            <p class="section-desc" id="arch-summary-text">Deconstructed project architecture and allocated technical deliverables.</p>
+          </div>
+        </div>
+
+        <div id="architecture-tracks" class="tracks-grid">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- Step 4: Matched Candidates by Role (Trust & Control Outreach) -->
+      <section class="section-card">
+        <div class="card-header">
+          <div class="step-badge">4</div>
+          <div class="header-with-badge">
+            <div>
+              <h3>Matched Teammates (Filtered by Skill Tag)</h3>
+              <p class="section-desc">Select candidates for each track, preview personalized AI drafts, and send invitations.</p>
+            </div>
+            <div class="filter-pills" id="role-filter-pills">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Candidates Grid -->
+        <div id="candidates-container" class="candidates-grid">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Modal: Email Review & Approval (Trust & Control / Human in the Loop) -->
+  <div id="email-modal" class="modal-backdrop hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="modal-icon"><i data-lucide="mail"></i></div>
+          <div>
+            <h3>Review & Send Invitation</h3>
+            <p>Agentic AI Drafted Outreach • Edit before dispatch</p>
+          </div>
+        </div>
+        <button type="button" id="btn-close-modal" class="btn-icon"><i data-lucide="x"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-meta-bar">
+          <div class="meta-item">
+            <span class="meta-label">Recipient:</span>
+            <span id="modal-cand-name" class="meta-val">Aarav Sharma</span>
+            <span id="modal-cand-email" class="meta-sub font-mono">aarav@example.com</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Target Role:</span>
+            <span id="modal-role-title" class="meta-val role-highlight">Mobile & Frontend Lead</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="modal-subject">Email Subject</label>
+          <input type="text" id="modal-subject" value="">
+        </div>
+
+        <div class="form-group">
+          <label for="modal-body">Invitation Message</label>
+          <textarea id="modal-body" rows="10"></textarea>
+        </div>
+
+        <div class="modal-qr-preview">
+          <div class="mini-qr">
+            <img id="modal-qr-preview-img" src="" alt="QR">
+          </div>
+          <div class="mini-qr-desc">
+            <strong>Public Join QR & Link Embedded</strong>
+            <p>The candidate will receive this scannable QR code and direct join link inside the email body.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-cancel-modal" class="btn-secondary">Cancel</button>
+        <button type="button" id="btn-send-email" class="btn-primary">
+          <i data-lucide="send"></i>
+          <span>Approve & Send Invitation</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden">
+    <i data-lucide="check-circle" class="toast-icon"></i>
+    <span id="toast-message">Message sent successfully!</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
