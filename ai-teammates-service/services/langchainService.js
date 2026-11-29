@@ -106,7 +106,7 @@ export async function draftInvite(candidate, project, track) {
   const trackDesc = track?.description || "";
   const projectDesc = project?.description || "an exciting hackathon project";
   const timeline = project?.timeline || "Hackathon";
-  const joinUrl = project?.joinUrl || "http://localhost:3000/join";
+  const joinUrl = project?.joinUrl || `${process.env.PUBLIC_APP_URL || "http://localhost:3001"}/join`;
   const leaderName = project?.leaderName || "Team Lead";
 
   const prompt = `
@@ -220,7 +220,7 @@ function fallbackDraftInvite(candidate, project, track) {
   const firstName = (candidate?.name || "Teammate").split(" ")[0];
   const matchedSkill = (candidate?.skills || [])[0] || "your technical skills";
   const trackName = track?.name || "Engineering Contributor";
-  const joinUrl = project?.joinUrl || "http://localhost:3000/join";
+  const joinUrl = project?.joinUrl || `${process.env.PUBLIC_APP_URL || "http://localhost:3001"}/join`;
   const leaderName = project?.leaderName || "Team Lead";
 
   return {

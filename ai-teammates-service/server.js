@@ -137,7 +137,7 @@ app.post("/api/generate-draft", async (req, res) => {
       candidate,
       {
         ...projectInfo,
-        joinUrl: joinUrl || `${process.env.PUBLIC_APP_URL || "http://localhost:3000"}/join/${teamId}`
+        joinUrl: joinUrl || `${process.env.PUBLIC_APP_URL || "http://localhost:3001"}/join/${teamId}`
       },
       track
     );
@@ -222,6 +222,6 @@ app.listen(PORT, () => {
   console.log(`====================================================`);
   console.log(`🚀 AI Teammates Concierge Server running on port ${PORT}`);
   console.log(`👉 Web Interface: http://localhost:${PORT}`);
-  console.log(`📡 Connected Main Server: ${process.env.MAIN_SERVER_URL || "http://localhost:3000"}`);
+  console.log(`📡 Connected Main Server: ${process.env.MAIN_SERVER_URL || "http://localhost:3001"}`);
   console.log(`====================================================`);
 });

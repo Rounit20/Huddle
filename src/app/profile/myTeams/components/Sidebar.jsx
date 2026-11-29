@@ -7,7 +7,7 @@ import ChatTile from "./ChatTile";
 import { useCreds } from "@/hooks/useCreds";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSquarePlus } from "@fortawesome/free-regular-svg-icons";
-import { faSquarePlus as plusIcon } from "@fortawesome/free-solid-svg-icons";
+import { faSquarePlus as plusIcon, faRotate } from "@fortawesome/free-solid-svg-icons";
 import Link from "next/link";
 
 const Sidebar = () => {
@@ -18,12 +18,13 @@ const Sidebar = () => {
   const [over, setOver] = useState(false);
 
   const getMyTeams = async () => {
+    if (!user?.id) return;
     setLoading(true);
     try {
       const resp = await fetch(`/api/profile/myTeams?id=${user.id}`);
       const data = await resp.json();
       if (resp.status === 200) {
-        setMyTeams([...data]);
+        setMyTeams(Array.isArray(data) ? [...data] : []);
         setLoading(false);
       } else {
         throw new Error("No teams found!");
@@ -36,12 +37,10 @@ const Sidebar = () => {
   };
 
   useEffect(() => {
-    if (!isLoading && user) {
-      if (myTeams.length === 0) {
-        getMyTeams();
-      }
+    if (!isLoading && user?.id) {
+      getMyTeams();
     }
-  }, [isLoading, user]);
+  }, [isLoading, user?.id]);
 
   return (
     <>

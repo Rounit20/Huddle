@@ -4,7 +4,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { ConvexClientProvider } from "./ConvexClientProvider";
 import Script from "next/script";
 
-const appBaseUrl = (process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000").replace(/\/$/, "");
+const appBaseUrl = (process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3001").replace(/\/$/, "");
 
 export const metadata = {
   metadataBase: new URL(appBaseUrl),

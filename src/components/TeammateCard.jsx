@@ -26,7 +26,7 @@ function formatJoinDate(dateStr) {
   } catch { return ""; }
 }
 
-export default function TeammateCard({ name, bio, email, githubID, skills = [], country, joinedOn, currentUser, teamContext }) {
+export default function TeammateCard({ userId, name, bio, email, githubID, skills = [], country, joinedOn, currentUser, teamContext }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [showAllSkills, setShowAllSkills] = useState(false);
   const [isSent, setIsSent] = useState(false);
@@ -199,7 +199,7 @@ export default function TeammateCard({ name, bio, email, githubID, skills = [], 
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         onSent={() => setIsSent(true)}
-        teammate={{ name, email, skills }}
+        teammate={{ _id: userId, id: userId, name, email, skills }}
         currentUser={currentUser}
         teamContext={teamContext}
       />

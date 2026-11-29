@@ -21,22 +21,35 @@ export const POST = async (request) => {
   //db connection
   await dbConn();
 
-  const cleanedSkills = [...new Set(
-    skills
-      .map(skill => skill.trim().toLowerCase())
-      .filter(skill => skill !== "")
-  )];
+  const cleanedSkills = Array.isArray(skills)
+    ? [...new Set(
+        skills
+          .map(skill => (typeof skill === "string" ? skill.trim().toLowerCase() : ""))
+          .filter(skill => skill !== "")
+      )]
+    : [];
+
+  // Ensure members contains admin
+  let sanitizedMembers = Array.isArray(members) ? [...members] : [];
+  if (admin && sanitizedMembers.length > 0) {
+    const hasAdmin = sanitizedMembers.some(
+      (m) => (m?.id?._id ? m.id._id.toString() : m?.id?.toString()) === admin.toString()
+    );
+    if (!hasAdmin) {
+      sanitizedMembers.unshift({ name: sanitizedMembers[0]?.name || "Team Lead", id: admin });
+    }
+  }
 
   //create a team
   const tm = {
-    name,
-    email,
-    hackathonName,
-    description,
-    members,
+    name: name?.trim(),
+    email: email?.trim(),
+    hackathonName: hackathonName?.trim(),
+    description: description?.trim(),
+    members: sanitizedMembers,
     admin,
-    skills:cleanedSkills,
-    links,
+    skills: cleanedSkills,
+    links: Array.isArray(links) ? links : [],
   };
 
   try {
@@ -48,10 +61,12 @@ export const POST = async (request) => {
     }
 
     if (admin) {
-      const userExists = await User.findById(admin).catch(() => null);
-      if (userExists) {
-        userExists.teams.push(`${teamCreated._id}`);
-        await userExists.save();
+      try {
+        await User.findByIdAndUpdate(admin, {
+          $addToSet: { teams: teamCreated._id },
+        });
+      } catch (linkErr) {
+        console.warn("Could not link team to user doc (non-fatal):", linkErr.message);
       }
     }
 

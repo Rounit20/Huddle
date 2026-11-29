@@ -235,6 +235,7 @@ export default function CreateTeam() {
 
       if (res.status === 201) {
         toast.update(tId, { render: "Team created successfully!", type: "success", isLoading: false, autoClose: 2000, closeButton: true });
+        router.refresh();
         router.push("/profile/myTeams");
       } else {
         const err = await res.json();

@@ -3,12 +3,17 @@ import Team from "@/model/team-model";
 import Unread from "@/model/unread-model";
 import User from "@/model/user-model";
 import { NextResponse } from "next/server";
+import mongoose from "mongoose";
 
 export const GET = async (request) => {
   await dbConn();
   const url = request.url;
   const params = new URLSearchParams(new URL(url).search);
   const id = params.get("id");
+
+  if (!id) {
+    return NextResponse.json([], { status: 200 });
+  }
 
   const MOCK_MY_TEAMS = [
     {
@@ -29,13 +34,40 @@ export const GET = async (request) => {
   ];
 
   try {
-    const teams = await Team.find({ "members.id": id });
+    const isValidId = mongoose.Types.ObjectId.isValid(id);
+    const objectId = isValidId ? new mongoose.Types.ObjectId(id) : null;
+
+    const queryConditions = [
+      { admin: id },
+      { "members.id": id },
+    ];
+    if (objectId) {
+      queryConditions.push({ admin: objectId });
+      queryConditions.push({ "members.id": objectId });
+    }
+
+    if (isValidId) {
+      const userDoc = await User.findById(id).lean().catch(() => null);
+      if (userDoc?.teams?.length > 0) {
+        queryConditions.push({ _id: { $in: userDoc.teams } });
+      }
+    }
+
+    const teams = await Team.find({ $or: queryConditions }).sort({ createdAt: -1 });
     if (teams && teams.length > 0) {
       return NextResponse.json(teams, { status: 200 });
     }
-    return NextResponse.json(MOCK_MY_TEAMS, { status: 200 });
+
+    if (id === "65f1a2b3c4d5e6f7a8b9c0d1") {
+      return NextResponse.json(MOCK_MY_TEAMS, { status: 200 });
+    }
+    return NextResponse.json([], { status: 200 });
   } catch (error) {
-    return NextResponse.json(MOCK_MY_TEAMS, { status: 200 });
+    console.error("Error in /api/profile/myTeams:", error);
+    if (id === "65f1a2b3c4d5e6f7a8b9c0d1") {
+      return NextResponse.json(MOCK_MY_TEAMS, { status: 200 });
+    }
+    return NextResponse.json([], { status: 200 });
   }
 };
 

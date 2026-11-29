@@ -19,7 +19,7 @@ export default function InviteQRModal({ open, setOpen, teamId, teamName, hackath
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [copied, setCopied] = useState(false);
 
-  const baseUrl = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
+  const baseUrl = typeof window !== "undefined" ? window.location.origin : "http://localhost:3001";
   const joinUrl = `${baseUrl}/join/${teamId}`;
 
   useEffect(() => {

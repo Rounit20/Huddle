@@ -35,7 +35,7 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV PORT=3000
+ENV PORT=3001
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=builder /app/.next ./.next
@@ -50,6 +50,6 @@ COPY --from=builder /app/jsconfig.json ./jsconfig.json
 COPY --from=builder /app/server.mjs ./server.mjs
 COPY --from=builder /app/seed.js ./seed.js
 
-EXPOSE 3000
+EXPOSE 3001
 
 CMD ["npm", "run", "start"]

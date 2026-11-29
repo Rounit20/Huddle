@@ -31,7 +31,7 @@ export default function EmailModal({ isOpen, onClose, teammate, currentUser, tea
     const timeline = teamContext?.timeline || "the event duration";
     const teamSize = teamContext?.teamSize || "3";
     const description = teamContext?.description || "";
-    const origin = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
+    const origin = typeof window !== "undefined" ? window.location.origin : "http://localhost:3001";
     const joinUrl =
       teamContext?.joinUrl ||
       (teamContext?.teamId
@@ -78,10 +78,14 @@ export default function EmailModal({ isOpen, onClose, teammate, currentUser, tea
       return;
     }
     setSending(true);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+
     try {
       const res = await fetch("/api/sendEmail", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           to: teammate.email,
           toName: teammate.name,
@@ -95,13 +99,32 @@ export default function EmailModal({ isOpen, onClose, teammate, currentUser, tea
           joinUrl: teamContext?.joinUrl,
         }),
       });
-      const data = await res.json();
+      clearTimeout(timeoutId);
+
+      let data = {};
+      try {
+        data = await res.json();
+      } catch {
+        throw new Error(`Server response error (${res.status})`);
+      }
+
       if (!res.ok) throw new Error(data.error || "Failed to send");
-      toast.success(`Email sent to ${teammate.name}!`);
+
+      if (data.warning) {
+        toast.info(data.message || `Invitation created for ${teammate.name}!`, { autoClose: 4500 });
+      } else {
+        toast.success(`Email sent to ${teammate.name}!`);
+      }
+
       if (onSent) onSent();
       onClose();
     } catch (err) {
-      toast.error(err.message || "Failed to send email");
+      clearTimeout(timeoutId);
+      if (err.name === "AbortError") {
+        toast.error("Email server request timed out. You can use 'Gmail' or 'Copy' to send directly.");
+      } else {
+        toast.error(err.message || "Failed to send email");
+      }
     } finally {
       setSending(false);
     }

@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { Server } from "socket.io";
 import next from "next";
+import fs from "node:fs";
 import { dbConn } from "./src/lib/mongo.js";
 import Team from "./src/model/team-model.js";
 import User from "./src/model/user-model.js";
@@ -8,11 +9,36 @@ import Request from "./src/model/request-model.js";
 import Unread from "./src/model/unread-model.js";
 import { createTransport } from "nodemailer";
 
+// Ensure environment variables from .env.local and .env are loaded in custom server
+const envFiles = [".env.local", ".env"];
+for (const file of envFiles) {
+  if (fs.existsSync(file)) {
+    try {
+      if (typeof process.loadEnvFile === "function") {
+        process.loadEnvFile(file);
+      } else {
+        const content = fs.readFileSync(file, "utf8");
+        content.split("\n").forEach((line) => {
+          const trimmed = line.trim();
+          if (trimmed && !trimmed.startsWith("#")) {
+            const [key, ...vals] = trimmed.split("=");
+            if (key && vals.length > 0 && !process.env[key.trim()]) {
+              process.env[key.trim()] = vals.join("=").replace(/(^["']|["']$)/g, "").trim();
+            }
+          }
+        });
+      }
+    } catch (e) {
+      // Continue
+    }
+  }
+}
+
 const onlineUsers = new Map();
 
 const dev = process.env.NODE_ENV !== "production";
 const hostname = dev ? "localhost" : "0.0.0.0";
-const port = Number(process.env.PORT) || 3000;
+const port = Number(process.env.PORT) || 3001;
 
 function getKeyByValue(map, searchValue) {
   for (let [key, value] of map) {

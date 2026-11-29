@@ -6,7 +6,7 @@ import QRCode from "qrcode";
  * @param {string} baseUrl
  * @returns {Promise<{joinUrl: string, qrDataUrl: string}>}
  */
-export async function generateTeamQR(teamId, baseUrl = process.env.PUBLIC_APP_URL || "http://localhost:3000") {
+export async function generateTeamQR(teamId, baseUrl = process.env.PUBLIC_APP_URL || "http://localhost:3001") {
   const joinUrl = `${baseUrl.replace(/\/$/, "")}/join/${teamId}`;
   
   try {

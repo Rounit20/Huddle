@@ -3,7 +3,7 @@
  * Includes a rich fallback candidate database for offline testing & demos
  */
 
-const MAIN_SERVER_URL = process.env.MAIN_SERVER_URL || "http://localhost:3000";
+const MAIN_SERVER_URL = process.env.MAIN_SERVER_URL || "http://localhost:3001";
 
 // Mock candidate pool representative of real hackathon participants
 const MOCK_CANDIDATES = [

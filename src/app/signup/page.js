@@ -433,7 +433,8 @@ export default function Signup() {
           });
           router.push("/login");
         } else {
-          throw new Error("Something went wrong! try another email");
+          const errText = await response.text();
+          throw new Error(errText || "Something went wrong! try another email");
         }
       } else {
         toast.update(tId, {
