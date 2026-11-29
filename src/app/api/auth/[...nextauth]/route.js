@@ -1,10 +1,16 @@
-import NextAuth from "next-auth";
-import CredentialsProvider from "next-auth/providers/credentials";
-import GitHubProvider from "next-auth/providers/github";
-import GoogleProvider from "next-auth/providers/google";
+import NextAuthImport from "next-auth";
+import CredentialsProviderImport from "next-auth/providers/credentials";
+import GitHubProviderImport from "next-auth/providers/github";
+import GoogleProviderImport from "next-auth/providers/google";
 
 import { dbConn } from "@/lib/mongo";
 import User from "@/model/user-model";
+
+const resolveCjsDefault = (mod) => (typeof mod === "function" ? mod : mod?.default || mod);
+const NextAuth = resolveCjsDefault(NextAuthImport);
+const CredentialsProvider = resolveCjsDefault(CredentialsProviderImport);
+const GitHubProvider = resolveCjsDefault(GitHubProviderImport);
+const GoogleProvider = resolveCjsDefault(GoogleProviderImport);
 
 // ✅ EXPORT THIS
 export const authOptions = {
@@ -79,15 +85,23 @@ export const authOptions = {
             },
         }),
 
-        GitHubProvider({
-            clientId: process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID,
-            clientSecret: process.env.NEXT_PUBLIC_GITHUB_CLIENT_SECRET,
-        }),
+        ...(process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID && process.env.NEXT_PUBLIC_GITHUB_CLIENT_SECRET
+            ? [
+                  GitHubProvider({
+                      clientId: process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID,
+                      clientSecret: process.env.NEXT_PUBLIC_GITHUB_CLIENT_SECRET,
+                  }),
+              ]
+            : []),
 
-        GoogleProvider({
-            clientId: process.env.NEXT_PUBLIC_GOOGLE_AUTH_CLIENT_ID,
-            clientSecret: process.env.NEXT_PUBLIC_GOOGLE_AUTH_CLIENT_SECRET,
-        }),
+        ...(process.env.NEXT_PUBLIC_GOOGLE_AUTH_CLIENT_ID && process.env.NEXT_PUBLIC_GOOGLE_AUTH_CLIENT_SECRET
+            ? [
+                  GoogleProvider({
+                      clientId: process.env.NEXT_PUBLIC_GOOGLE_AUTH_CLIENT_ID,
+                      clientSecret: process.env.NEXT_PUBLIC_GOOGLE_AUTH_CLIENT_SECRET,
+                  }),
+              ]
+            : []),
     ],
 
     session: {
@@ -139,7 +153,7 @@ export const authOptions = {
         signIn: "/login",
     },
 
-    secret: process.env.JWT_SECRET,
+    secret: process.env.NEXTAUTH_SECRET || process.env.JWT_SECRET,
 };
 
 // ✅ USE IT HERE

@@ -4,8 +4,10 @@ import "react-toastify/dist/ReactToastify.css";
 import { ConvexClientProvider } from "./ConvexClientProvider";
 import Script from "next/script";
 
+const appBaseUrl = (process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000").replace(/\/$/, "");
+
 export const metadata = {
-  metadataBase: new URL("https://find-your-hackathonmates.onrender.com"),
+  metadataBase: new URL(appBaseUrl),
   title: "Huddle by MicroLand — AI-Powered Skill Matching & Team Formation",
   description:
     "Build smarter hackathon teams with AI. Describe your project, get an AI-generated architecture plan, and connect with skill-matched teammates instantly.",
@@ -24,7 +26,7 @@ export const metadata = {
   openGraph: {
     title: "Huddle by MicroLand",
     description: "Build Smarter Teams. Ship Faster.",
-    url: "https://find-your-hackathonmates.onrender.com",
+    url: appBaseUrl,
     siteName: "MicroLand Team Builder",
     images: [
       {
@@ -70,7 +72,7 @@ export default async function RootLayout({ children }) {
               "@context": "https://schema.org",
               "@type": "SoftwareApplication",
               name: "MicroLand Team Builder",
-              url: "https://find-your-hackathonmates.onrender.com",
+              url: appBaseUrl,
               applicationCategory: "DeveloperTool",
               operatingSystem: "Web",
               description:

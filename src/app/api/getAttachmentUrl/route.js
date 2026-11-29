@@ -1,11 +1,7 @@
-"use server";
 import { cloudinary } from "@/lib/cloudinaryConfig";
 import { getConvexClient } from "@/lib/convex";
 import { NextResponse } from "next/server";
 import { api } from "../../../../convex/_generated/api";
-
-//for uploading to convex cloud
-const convexClient = getConvexClient();
 
 // Utility function to handle Cloudinary upload with timeout
 const uploadToCloudinary = (buffer, fileName, timeout = 10000) => {
@@ -50,6 +46,7 @@ export const POST = async (request) => {
     }
 
     //upload in convex cloud
+    const convexClient = getConvexClient();
     //generate a short lived upload url
     const postUrl = await convexClient.mutation(
       api.fileControls.generateuploadUrl

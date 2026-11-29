@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { Server } from "socket.io";
 import next from "next";
+import { dbConn } from "./src/lib/mongo.js";
 import Team from "./src/model/team-model.js";
 import User from "./src/model/user-model.js";
 import Request from "./src/model/request-model.js";
@@ -10,8 +11,8 @@ import { createTransport } from "nodemailer";
 const onlineUsers = new Map();
 
 const dev = process.env.NODE_ENV !== "production";
-const hostname = process.env.HOSTNAME || "localhost";
-const port = process.env.PORT || 3000;
+const hostname = dev ? "localhost" : "0.0.0.0";
+const port = Number(process.env.PORT) || 3000;
 
 function getKeyByValue(map, searchValue) {
   for (let [key, value] of map) {
@@ -24,7 +25,8 @@ function getKeyByValue(map, searchValue) {
 
 const app = next({ dev });
 const handle = app.getRequestHandler();
-app.prepare().then(() => {
+app.prepare().then(async () => {
+  await dbConn();
   const server = createServer(handle);
 
   const io = new Server(server);
@@ -38,7 +40,7 @@ app.prepare().then(() => {
         console.log(`Joined room ${roomId}`);
         socket.to(roomId).emit("user_joined", "Joined the room");
       } catch (error) {
-        console.log(e);
+        console.log(error);
       }
     });
 
@@ -369,49 +371,58 @@ app.prepare().then(() => {
       </body>
  </html>
 `;
-          const transporter = createTransport({
-            service: "gmail",
-            host: "smtp.gmail.com",
-            port: 587,
-            auth: {
-              user: process.env.GOOGLE_ACCOUNT_USER,
-              pass: process.env.GOOGLE_ACCOUNT_PASS,
-            },
-          });
+          let emailFailed = false;
+          if (process.env.GOOGLE_ACCOUNT_USER && process.env.GOOGLE_ACCOUNT_PASS && email) {
+            try {
+              const transporter = createTransport({
+                service: "gmail",
+                host: "smtp.gmail.com",
+                port: 587,
+                auth: {
+                  user: process.env.GOOGLE_ACCOUNT_USER,
+                  pass: process.env.GOOGLE_ACCOUNT_PASS,
+                },
+              });
 
-          // sending email with nodemailer
-          const info = await transporter.sendMail({
-            from: `"The Admin of ${teamName}, via findYourHackathonmates"`, // sender address
-            to: email,
-            subject: `Team joining Invitation from ${teamName}`, // Subject line
-            text: "Regarding your team joining invitation!",
-            html: html, // html body
-          });
+              const info = await transporter.sendMail({
+                from: `"The Admin of ${teamName}, via findYourHackathonmates" <${process.env.GOOGLE_ACCOUNT_USER}>`,
+                to: email,
+                subject: `Team joining Invitation from ${teamName}`,
+                text: "Regarding your team joining invitation!",
+                html: html,
+              });
 
-          if (info.accepted) {
-            const recieverSocketId = onlineUsers.get(recieverId);
-            if (recieverSocketId) {
-              const notifs = await Request.find({
-                "reciever.id": { $eq: recieverId },
-              }).populate("team.id").populate("sender.id").lean();
-              if (!notifs) {
-                throw new Error("Notifications not found!");
+              if (info.rejected?.length) {
+                emailFailed = true;
               }
+            } catch (mailErr) {
+              console.log("Join invite email error (non-fatal):", mailErr.message);
+            }
+          }
+
+          const recieverSocketId = onlineUsers.get(recieverId);
+          if (recieverSocketId) {
+            const notifs = await Request.find({
+              "reciever.id": { $eq: recieverId },
+            }).populate("team.id").populate("sender.id").lean();
+            if (notifs) {
               io.to(recieverSocketId).emit("get_alerts", {
                 data: notifs,
               });
             }
+          }
 
-            socket.emit("invite", {
-              status: 200,
-              message: "Invitation sent successfully!",
-            });
-          } else if (info.rejected) {
+          if (emailFailed) {
             return socket.emit("invite", {
               status: 500,
               message: "Something went wrong! Please try again later.",
             });
           }
+
+          socket.emit("invite", {
+            status: 200,
+            message: "Invitation sent successfully!",
+          });
         } catch (error) {
           console.log(error.message);
         }

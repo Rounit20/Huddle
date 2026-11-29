@@ -5,13 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "node ./server.mjs",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "node ./server.mjs",
     "seed": "node ./seed.js",
     "lint": "next lint"
   },
   "engines": {
-    "node": "v22.13.0"
+    "node": ">=20.0.0"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^6.7.1",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useState } from "react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { faEye, faEyeSlash } from "@fortawesome/free-regular-svg-icons";
@@ -33,7 +33,7 @@ const inputStyle = {
   transition: "border-color 0.15s ease, box-shadow 0.15s ease",
 };
 
-export default function Login() {
+function LoginContent() {
   const { user, isLoading } = useCreds();
   const router = useRouter();
   const params = useSearchParams();
@@ -246,41 +246,56 @@ export default function Login() {
               </button>
             </form>
 
-            {/* Divider */}
-            <div className="relative flex items-center gap-3">
-              <div className="flex-1 h-px" style={{ backgroundColor: "#2A2A2A" }} />
-              <span className="text-xs" style={{ color: "#5A5A5A" }}>or continue with</span>
-              <div className="flex-1 h-px" style={{ backgroundColor: "#2A2A2A" }} />
-            </div>
+            {(Boolean(process.env.NEXT_PUBLIC_GOOGLE_AUTH_CLIENT_ID) ||
+              Boolean(process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID) ||
+              Boolean(process.env.NEXT_PUBLIC_FACEBOOK_APP_ID)) && (
+              <>
+                {/* Divider */}
+                <div className="relative flex items-center gap-3">
+                  <div className="flex-1 h-px" style={{ backgroundColor: "#2A2A2A" }} />
+                  <span className="text-xs" style={{ color: "#5A5A5A" }}>or continue with</span>
+                  <div className="flex-1 h-px" style={{ backgroundColor: "#2A2A2A" }} />
+                </div>
 
-            {/* OAuth */}
-            <div className="flex gap-3 justify-center">
-              <button
-                type="button"
-                onClick={() => signIn("google")}
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-md text-sm font-medium transition-all"
-                style={{ color: "#A0A0A0", border: "1px solid #2A2A2A", backgroundColor: "#1A1A1A" }}
-                onMouseOver={(e) => { e.currentTarget.style.borderColor = "#E8001D"; e.currentTarget.style.color = "#FFFFFF"; }}
-                onMouseOut={(e) => { e.currentTarget.style.borderColor = "#2A2A2A"; e.currentTarget.style.color = "#A0A0A0"; }}
-              >
-                <FontAwesomeIcon icon={faGoogle} />
-                Google
-              </button>
-              <button
-                type="button"
-                onClick={() => signIn("github")}
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-md text-sm font-medium transition-all"
-                style={{ color: "#A0A0A0", border: "1px solid #2A2A2A", backgroundColor: "#1A1A1A" }}
-                onMouseOver={(e) => { e.currentTarget.style.borderColor = "#E8001D"; e.currentTarget.style.color = "#FFFFFF"; }}
-                onMouseOut={(e) => { e.currentTarget.style.borderColor = "#2A2A2A"; e.currentTarget.style.color = "#A0A0A0"; }}
-              >
-                <FontAwesomeIcon icon={faGithub} />
-                GitHub
-              </button>
-            </div>
-            <div className="flex justify-center">
-              <FacebookLoginObj />
-            </div>
+                {/* OAuth */}
+                {(Boolean(process.env.NEXT_PUBLIC_GOOGLE_AUTH_CLIENT_ID) ||
+                  Boolean(process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID)) && (
+                  <div className="flex gap-3 justify-center">
+                    {Boolean(process.env.NEXT_PUBLIC_GOOGLE_AUTH_CLIENT_ID) && (
+                      <button
+                        type="button"
+                        onClick={() => signIn("google")}
+                        className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-md text-sm font-medium transition-all"
+                        style={{ color: "#A0A0A0", border: "1px solid #2A2A2A", backgroundColor: "#1A1A1A" }}
+                        onMouseOver={(e) => { e.currentTarget.style.borderColor = "#E8001D"; e.currentTarget.style.color = "#FFFFFF"; }}
+                        onMouseOut={(e) => { e.currentTarget.style.borderColor = "#2A2A2A"; e.currentTarget.style.color = "#A0A0A0"; }}
+                      >
+                        <FontAwesomeIcon icon={faGoogle} />
+                        Google
+                      </button>
+                    )}
+                    {Boolean(process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID) && (
+                      <button
+                        type="button"
+                        onClick={() => signIn("github")}
+                        className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-md text-sm font-medium transition-all"
+                        style={{ color: "#A0A0A0", border: "1px solid #2A2A2A", backgroundColor: "#1A1A1A" }}
+                        onMouseOver={(e) => { e.currentTarget.style.borderColor = "#E8001D"; e.currentTarget.style.color = "#FFFFFF"; }}
+                        onMouseOut={(e) => { e.currentTarget.style.borderColor = "#2A2A2A"; e.currentTarget.style.color = "#A0A0A0"; }}
+                      >
+                        <FontAwesomeIcon icon={faGithub} />
+                        GitHub
+                      </button>
+                    )}
+                  </div>
+                )}
+                {Boolean(process.env.NEXT_PUBLIC_FACEBOOK_APP_ID) && (
+                  <div className="flex justify-center">
+                    <FacebookLoginObj />
+                  </div>
+                )}
+              </>
+            )}
 
             {/* Signup link */}
             <p className="text-sm text-center" style={{ color: "#5A5A5A" }}>
@@ -310,5 +325,13 @@ export default function Login() {
       </div>
       <Footer />
     </>
+  );
+}
+
+export default function Login() {
+  return (
+    <Suspense fallback={<LoadingComponent />}>
+      <LoginContent />
+    </Suspense>
   );
 }
